@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion as Motion } from "framer-motion";
 import { formatPrice } from "../../utils/formatPrice";
+import { WHATSAPP_PHONE } from "../../utils/constants";
 import { useProducts } from "../../hooks/useProducts";
 import {
   FaWhatsapp,
@@ -116,10 +117,9 @@ const ProductDetail = () => {
 
   const handleWhatsAppBuy = () => {
     if (!product) return;
-    const phone = "5493815225633";
     const message = `Hola Casa Bahia, consulta por: *${product.name}* (SKU: ${product.sku}).`;
     window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`,
       "_blank",
     );
   };

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { formatPrice } from "../utils/formatPrice";
+import { WHATSAPP_PHONE } from "../utils/constants";
 
 const CartContext = createContext();
 
@@ -60,8 +61,6 @@ export const CartProvider = ({ children }) => {
   const sendOrder = () => {
     if (cartItems.length === 0) return;
 
-    const phone = "5493815225633"; // TU NÚMERO
-
     let message =
       "Hola *Casa Bahia*, quisiera consultar por el siguiente pedido web: \n\n";
 
@@ -75,7 +74,7 @@ export const CartProvider = ({ children }) => {
     message += "¿Tienen stock disponible?";
 
     window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`,
       "_blank",
     );
   };

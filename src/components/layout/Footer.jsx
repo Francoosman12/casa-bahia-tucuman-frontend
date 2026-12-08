@@ -8,6 +8,10 @@ import {
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import logo from "../../assets/casa-bahia.png";
+import {
+  WHATSAPP_DISPLAY_PHONE,
+  WHATSAPP_PHONE,
+} from "../../utils/constants";
 
 const Footer = () => {
   return (
@@ -77,11 +81,12 @@ const Footer = () => {
               <li className="flex items-center gap-3 text-gray-300">
                 <FaWhatsapp className="text-green-500 text-lg" />
                 <a
-                  href="https://wa.me/5493815225633"
+                  href={`https://wa.me/${WHATSAPP_PHONE}`}
                   target="_blank"
+                  rel="noreferrer"
                   className="text-sm hover:text-green-400 transition-colors font-semibold"
                 >
-                  +54 9 381 522-5633
+                  {WHATSAPP_DISPLAY_PHONE}
                 </a>
               </li>
             </ul>
