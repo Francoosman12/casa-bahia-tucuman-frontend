@@ -13,6 +13,7 @@ import {
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { formatPrice } from "../../utils/formatPrice"; // Importa tu formateador
+import { matchesProductSearch } from "../../utils/matchesProductSearch";
 import logo from "../../../public/casabahiamini.png";
 
 const Navbar = () => {
@@ -46,11 +47,8 @@ const Navbar = () => {
         const { data } = await axiosClient.get("/products");
 
         // Filtramos en cliente (si tienes muchos, mejor filtrar en backend)
-        const filtered = data.filter(
-          (p) =>
-            p.name.toLowerCase().includes(query.toLowerCase()) ||
-            p.sku.toLowerCase().includes(query.toLowerCase()) ||
-            p.category?.name?.toLowerCase().includes(query.toLowerCase())
+        const filtered = data.filter((product) =>
+          matchesProductSearch(product, query)
         );
 
         setSuggestions(filtered.slice(0, 5)); // Solo los primeros 5

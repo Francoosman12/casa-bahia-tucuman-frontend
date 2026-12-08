@@ -8,6 +8,7 @@ import ProductCardSkeleton from "../../components/products/ProductCardSkeleton";
 import { useProducts } from "../../hooks/useProducts";
 import { FaFilter, FaSearch, FaArrowDown } from "react-icons/fa";
 import { useSearchParams, useNavigationType } from "react-router-dom";
+import { matchesProductSearch } from "../../utils/matchesProductSearch";
 
 const GRID_CLASSES =
   "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6";
@@ -142,10 +143,7 @@ const Home = () => {
       return false;
     }
     // B. Filtro por Buscador (Texto)
-    if (
-      searchTerm &&
-      !product.name.toLowerCase().includes(searchTerm.toLowerCase())
-    ) {
+    if (searchTerm && !matchesProductSearch(product, searchTerm)) {
       return false;
     }
     return true;
