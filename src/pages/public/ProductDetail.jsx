@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion as Motion } from "framer-motion";
 import { formatPrice } from "../../utils/formatPrice";
@@ -10,7 +10,9 @@ import {
   FaShieldAlt,
   FaTruck,
   FaPlay,
-  FaShoppingCart, // 👈 Importado para el botón
+  FaShoppingCart,
+  FaChevronLeft,
+  FaChevronRight,
 } from "react-icons/fa";
 import Navbar from "../../components/layout/Navbar";
 import ProductCard from "../../components/products/ProductCard";
@@ -70,6 +72,16 @@ const ProductDetail = () => {
   // Estados de la Galería
   const [mediaList, setMediaList] = useState([]);
   const [activeMedia, setActiveMedia] = useState(null);
+  const relatedCarouselRef = useRef(null);
+
+  const scrollRelatedProducts = (direction) => {
+    if (!relatedCarouselRef.current) return;
+    const distance = relatedCarouselRef.current.clientWidth * 0.85;
+    relatedCarouselRef.current.scrollBy({
+      left: distance * direction,
+      behavior: "smooth",
+    });
+  };
 
   useEffect(() => {
     if (!product) return;
@@ -267,31 +279,6 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {relatedProducts.length > 0 && (
-                <section className="mt-2 pt-6 border-t border-gray-100">
-                  <div className="mb-4">
-                    <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest">
-                      También puede interesarte
-                    </p>
-                    <h2 className="text-xl font-extrabold text-gray-900">
-                      Productos destacados
-                    </h2>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {relatedProducts.map((relatedProduct, index) => (
-                      <Motion.div
-                        key={relatedProduct._id}
-                        initial={{ opacity: 0, y: 14 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.15 }}
-                        transition={{ duration: 0.35, delay: index * 0.06 }}
-                      >
-                        <ProductCard product={relatedProduct} />
-                      </Motion.div>
-                    ))}
-                  </div>
-                </section>
-              )}
             </div>
 
             {/* ========================================================= */}
@@ -405,6 +392,64 @@ const ProductDetail = () => {
             </div>
           </div>
         </Motion.div>
+
+        {relatedProducts.length > 0 && (
+          <Motion.section
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="mt-8 bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:p-8"
+          >
+            <div className="flex items-end justify-between gap-4 mb-5">
+              <div>
+                <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest">
+                  También puede interesarte
+                </p>
+                <h2 className="text-2xl font-extrabold text-gray-900">
+                  Productos destacados
+                </h2>
+              </div>
+              <div className="hidden sm:flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => scrollRelatedProducts(-1)}
+                  className="h-10 w-10 rounded-full border border-gray-200 bg-white text-gray-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 transition-all active:scale-95 flex items-center justify-center"
+                  aria-label="Ver productos anteriores"
+                >
+                  <FaChevronLeft />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollRelatedProducts(1)}
+                  className="h-10 w-10 rounded-full border border-gray-200 bg-white text-gray-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 transition-all active:scale-95 flex items-center justify-center"
+                  aria-label="Ver productos siguientes"
+                >
+                  <FaChevronRight />
+                </button>
+              </div>
+            </div>
+
+            <div
+              ref={relatedCarouselRef}
+              className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 pr-1 scrollbar-hide"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              {relatedProducts.map((relatedProduct) => (
+                <div
+                  key={relatedProduct._id}
+                  className="shrink-0 snap-start basis-[82%] sm:basis-[48%] lg:basis-[23.5%]"
+                >
+                  <ProductCard product={relatedProduct} />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-2 text-center text-xs text-gray-400 sm:hidden">
+              Deslizá para ver más
+            </div>
+          </Motion.section>
+        )}
       </div>
     </div>
   );
