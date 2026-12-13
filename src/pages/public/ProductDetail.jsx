@@ -13,6 +13,7 @@ import {
   FaShoppingCart, // 👈 Importado para el botón
 } from "react-icons/fa";
 import Navbar from "../../components/layout/Navbar";
+import ProductCard from "../../components/products/ProductCard";
 import { useCart } from "../../context/CartContext";
 
 // --- HELPER ROBUSTO PARA YOUTUBE ---
@@ -49,12 +50,30 @@ const ProductDetail = () => {
   } = useProducts(false);
   const product = products.find((p) => p._id === id) || null;
 
+  const relatedProducts = product
+    ? products
+        .filter((item) => item._id !== product._id)
+        .sort((a, b) => {
+          const aSameCategory =
+            a.category?._id === product.category?._id ? 1 : 0;
+          const bSameCategory =
+            b.category?._id === product.category?._id ? 1 : 0;
+          if (aSameCategory !== bSameCategory)
+            return bSameCategory - aSameCategory;
+          if (Boolean(a.isFeatured) !== Boolean(b.isFeatured))
+            return Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
+          return 0;
+        })
+        .slice(0, 4)
+    : [];
+
   // Estados de la Galería
   const [mediaList, setMediaList] = useState([]);
   const [activeMedia, setActiveMedia] = useState(null);
 
   useEffect(() => {
     if (!product) return;
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
     // --- CONSTRUIR GALERÍA MIXTA ---
     const media = [];
@@ -194,9 +213,11 @@ const ProductDetail = () => {
               {mediaList.length > 1 && (
                 <div className="flex gap-4 overflow-x-auto pb-2 px-1 justify-center md:justify-start">
                   {mediaList.map((item) => (
-                    <button
+                    <Motion.button
                       key={item.id}
                       onClick={() => setActiveMedia(item)}
+                      whileHover={{ y: -3 }}
+                      whileTap={{ scale: 0.96 }}
                       className={`
                         relative group h-20 w-20 md:h-24 md:w-24 shrink-0 rounded-xl overflow-hidden border-2 transition-all duration-200
                         ${
@@ -241,9 +262,35 @@ const ProductDetail = () => {
                           </div>
                         </div>
                       )}
-                    </button>
+                    </Motion.button>
                   ))}
                 </div>
+              )}
+
+              {relatedProducts.length > 0 && (
+                <section className="mt-2 pt-6 border-t border-gray-100">
+                  <div className="mb-4">
+                    <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest">
+                      También puede interesarte
+                    </p>
+                    <h2 className="text-xl font-extrabold text-gray-900">
+                      Productos destacados
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {relatedProducts.map((relatedProduct, index) => (
+                      <Motion.div
+                        key={relatedProduct._id}
+                        initial={{ opacity: 0, y: 14 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{ duration: 0.35, delay: index * 0.06 }}
+                      >
+                        <ProductCard product={relatedProduct} />
+                      </Motion.div>
+                    ))}
+                  </div>
+                </section>
               )}
             </div>
 

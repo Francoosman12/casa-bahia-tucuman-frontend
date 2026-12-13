@@ -1,6 +1,7 @@
 import React from "react";
 import { formatPrice } from "../../utils/formatPrice";
 import { Link } from "react-router-dom";
+import { motion as Motion } from "framer-motion";
 
 const ProductCard = ({ product }) => {
   // Optimización de imágenes Cloudinary
@@ -13,9 +14,14 @@ const ProductCard = ({ product }) => {
   }
 
   return (
+    <Motion.div
+      whileHover={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 260, damping: 20 }}
+      className="h-full"
+    >
     <Link
       to={`/product/${product._id}`}
-      className="group bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col h-full border border-gray-100"
+      className="group bg-white rounded-xl shadow-md overflow-hidden hover:shadow-2xl transition-all duration-300 flex flex-col h-full border border-gray-100 active:scale-[0.99]"
     >
       {/* 🖼️ ZONA IMAGEN */}
       <div className="h-48 overflow-hidden relative">
@@ -101,6 +107,7 @@ const ProductCard = ({ product }) => {
         </span>
       </div>
     </Link>
+    </Motion.div>
   );
 };
 
